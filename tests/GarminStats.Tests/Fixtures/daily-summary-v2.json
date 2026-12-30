@@ -1,0 +1,10 @@
+{
+  "data": [
+    {
+      "calendarDate": "2026-12-30",
+      "steps": { "totalSteps": 9100, "dailyStepGoal": 10000 },
+      "heartRate": { "restingValue": 51 },
+      "bodyBattery": { "latestValue": 70 }
+    }
+  ]
+}

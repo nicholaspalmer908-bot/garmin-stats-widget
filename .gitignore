@@ -1,0 +1,37 @@
+## Build
+bin/
+obj/
+artifacts/
+AppPackages/
+BundleArtifacts/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+.vs/
+
+## Packages
+*.nupkg
+*.snupkg
+project.lock.json
+project.fragment.lock.json
+
+## MSIX / certs — never commit signing material or keys
+*.pfx
+*.cer
+*.msix
+*.msixbundle
+*.appx
+*.appxbundle
+devcert.*
+
+## Secrets
+settings.json
+**/GarminStatsWidget/settings.json
+.env
+*.key
+
+## OS
+Thumbs.db
+Desktop.ini
+.DS_Store

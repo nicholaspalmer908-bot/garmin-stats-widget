@@ -1,0 +1,22 @@
+[
+  {
+    "activityId": 1001,
+    "activityName": "Evening strength",
+    "activityType": { "typeKey": "strength_training" },
+    "startTimeLocal": "2026-12-28 06:11:00",
+    "duration": 2204.0,
+    "averageHR": 105,
+    "maxHR": 148,
+    "calories": 342
+  },
+  {
+    "activityId": 1000,
+    "activityName": "Easy run",
+    "activityType": { "typeKey": "running" },
+    "startTimeLocal": "2026-12-26 07:02:11",
+    "duration": 1800,
+    "averageHR": 138,
+    "maxHR": 162,
+    "calories": 410
+  }
+]

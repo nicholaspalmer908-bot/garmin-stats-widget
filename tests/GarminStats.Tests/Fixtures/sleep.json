@@ -1,0 +1,9 @@
+{
+  "dailySleepDTO": {
+    "calendarDate": "2026-12-30",
+    "sleepTimeSeconds": 27000,
+    "sleepScores": {
+      "overall": { "value": 82, "qualifierKey": "GOOD" }
+    }
+  }
+}
