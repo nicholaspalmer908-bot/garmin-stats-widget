@@ -11,6 +11,8 @@ The widget shows:
 
 Small and medium sizes are supported (large works too). The widget refreshes about every 20 minutes, and it has a **Refresh** button.
 
+The same package also includes a desktop card with those stats. Windows 11 cannot pin Widgets Board widgets to the desktop, so the card sits on the desktop behind normal windows. It starts with Windows, and you can open it from the Start menu by launching **Garmin Stats**.
+
 After the one-time install below, Windows App Installer checks for a new signed build on launch and in the background, so you do not need to rebuild or rerun a local PowerShell build.
 
 ## What you need
@@ -93,6 +95,18 @@ If the board still shows old content, click **Refresh** on the widget.
 
 Windows then keeps the widget current from that App Installer URL. You do not rerun the install script for later updates.
 
+## 4. Desktop card
+
+After the update installs, launch **Garmin Stats** once from the Start menu if the desktop card is not already visible. The card:
+
+- shows the same stats as the widget
+- stays on the desktop, behind normal windows
+- can be dragged, and remembers its position
+- follows Windows dark and light theme
+- refreshes about every 20 minutes
+
+Right-click the card or the tray icon for **Refresh**, **Lock position**, **Start with Windows**, and **Quit**.
+
 ## Sample data mode
 
 To check the layout without calling Garmin, set a user environment variable named `GARMIN_STATS_MOCK` to `1`, then sign out and back in. The widget shows sample stats, including a strength session on Dec 28 at 6:11 AM.
@@ -104,6 +118,7 @@ Turn mock mode off by deleting that variable when you want live data.
 | What you see | What to try |
 | --- | --- |
 | The widget is missing from the **+** list | Confirm Developer Mode is on, run `install-from-web.ps1` again, then reopen Win+W. |
+| The desktop card is missing | Launch **Garmin Stats** from the Start menu. Right-click the tray icon and confirm **Start with Windows** is on. |
 | "Add your Garmin Personal API key" | Set `GARMIN_PERSONAL_API_KEY` or create `settings.json`, then sign out and back in. |
 | Last saved stats plus a warning | Garmin or the network failed. The widget keeps the last good numbers until the next successful refresh. |
 | Garmin refused the API key | Create a new key on the Garmin page and update the environment variable. |

@@ -1,5 +1,6 @@
 using System.Runtime.InteropServices;
 using GarminStats.Widget.Com;
+using GarminStats.Widget.Desktop;
 
 namespace GarminStats.Widget;
 
@@ -26,21 +27,58 @@ internal static class Program
     [DllImport("ole32.dll")]
     private static extern int CoRevokeClassObject(uint dwRegister);
 
-    [MTAThread]
+    [STAThread]
     private static int Main(string[] args)
     {
-        if (args.Any(arg => arg is "--preview" or "--mock-preview"))
+        if (AppLaunch.IsPreview(args))
         {
             AttachConsole(AttachParentProcess);
             return Preview();
         }
 
-        if (args.Length == 0 ||
-            !string.Equals(args[0], "-RegisterProcessAsComServer", StringComparison.Ordinal))
+        if (AppLaunch.IsComServer(args))
         {
+            var result = 0;
+            var thread = new Thread(() => result = RunComServer())
+            {
+                IsBackground = false,
+            };
+            thread.SetApartmentState(ApartmentState.MTA);
+            thread.Start();
+            thread.Join();
+            return result;
+        }
+
+        return RunDesktop();
+    }
+
+    private static int RunDesktop()
+    {
+        using var mutex = new Mutex(true, DesktopApplicationContext.MutexName, out var created);
+        if (!created)
+        {
+            try
+            {
+                using var show = EventWaitHandle.OpenExisting(DesktopApplicationContext.ShowEventName);
+                show.Set();
+            }
+            catch
+            {
+                // The existing instance may still be starting.
+            }
+
             return 0;
         }
 
+        Application.SetHighDpiMode(HighDpiMode.PerMonitorV2);
+        Application.EnableVisualStyles();
+        Application.SetCompatibleTextRenderingDefault(false);
+        Application.Run(new DesktopApplicationContext());
+        return 0;
+    }
+
+    private static int RunComServer()
+    {
         WinRT.ComWrappersSupport.InitializeComWrappers();
 
         var factory = new WidgetProviderFactory<WidgetProvider>();

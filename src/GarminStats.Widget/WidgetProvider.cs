@@ -10,20 +10,20 @@ public sealed class WidgetProvider : IWidgetProvider
 {
     public const string Clsid = "B4E91C27-6A50-4D8F-9E13-7C2A5F8B0D41";
     public const string DefinitionId = "Garmin_Stats_Widget";
-    public static readonly TimeSpan RefreshInterval = TimeSpan.FromMinutes(20);
+    public static readonly TimeSpan RefreshInterval = RefreshDefaults.Interval;
 
     private static readonly ManualResetEvent EmptyWidgetListEvent = new(false);
     private readonly object _sync = new();
     private readonly Dictionary<string, RunningWidget> _running = new(StringComparer.Ordinal);
     private readonly StatsService _stats = new();
-    private readonly Timer _timer;
+    private readonly System.Threading.Timer _timer;
     private StatsSnapshot _snapshot;
 
     public WidgetProvider()
     {
         _snapshot = _stats.LoadCachedOrPlaceholder();
         RecoverRunningWidgets();
-        _timer = new Timer(_ => _ = RefreshAllAsync(), null, RefreshInterval, RefreshInterval);
+        _timer = new System.Threading.Timer(_ => _ = RefreshAllAsync(), null, RefreshInterval, RefreshInterval);
         _ = RefreshAllAsync();
     }
 
