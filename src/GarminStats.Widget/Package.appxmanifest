@@ -5,7 +5,8 @@
   xmlns:uap3="http://schemas.microsoft.com/appx/manifest/uap/windows10/3"
   xmlns:rescap="http://schemas.microsoft.com/appx/manifest/foundation/windows10/restrictedcapabilities"
   xmlns:com="http://schemas.microsoft.com/appx/manifest/com/windows10"
-  IgnorableNamespaces="uap uap3 rescap com">
+  xmlns:desktop="http://schemas.microsoft.com/appx/manifest/desktop/windows10"
+  IgnorableNamespaces="uap uap3 rescap com desktop">
 
   <Identity
     Name="Nick.GarminStats"
@@ -32,7 +33,6 @@
       Executable="GarminStatsWidget.exe"
       EntryPoint="Windows.FullTrustApplication">
       <uap:VisualElements
-        AppListEntry="none"
         DisplayName="Garmin Stats"
         Description="Shows your latest Garmin activity, steps, and resting heart rate."
         BackgroundColor="transparent"
@@ -105,6 +105,9 @@
             </uap3:Properties>
           </uap3:AppExtension>
         </uap3:Extension>
+        <desktop:Extension Category="windows.startupTask" Executable="GarminStatsWidget.exe" EntryPoint="Windows.FullTrustApplication">
+          <desktop:StartupTask TaskId="GarminStatsDesktopStartup" Enabled="true" DisplayName="Garmin Stats" />
+        </desktop:Extension>
       </Extensions>
     </Application>
   </Applications>
