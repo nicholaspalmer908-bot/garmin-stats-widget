@@ -60,6 +60,7 @@ internal sealed class DesktopApplicationContext : ApplicationContext
         _form.ShowCard();
         _ = RefreshAsync();
         _ = EnsureStartupDefaultAsync();
+        AppUpdateService.StartBackgroundChecks();
     }
 
     protected override void ExitThreadCore()

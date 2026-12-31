@@ -1,3 +1,4 @@
+using System.Drawing.Drawing2D;
 using GarminStats;
 using Microsoft.Win32;
 
@@ -5,19 +6,9 @@ namespace GarminStats.Widget.Desktop;
 
 internal sealed class DesktopCardForm : Form
 {
-    private readonly Label _title = CreateLabel(11, FontStyle.Bold);
-    private readonly Label _activityType = CreateLabel(16, FontStyle.Bold);
-    private readonly Label _activityWhen = CreateLabel(9, FontStyle.Regular, subtle: true);
-    private readonly Label _activitySummary = CreateLabel(9, FontStyle.Regular);
-    private readonly Label _stepsCaption = CreateLabel(8, FontStyle.Regular, subtle: true);
-    private readonly Label _stepsValue = CreateLabel(11, FontStyle.Bold);
-    private readonly Label _hrCaption = CreateLabel(8, FontStyle.Regular, subtle: true);
-    private readonly Label _hrValue = CreateLabel(11, FontStyle.Bold);
-    private readonly Label _recovery = CreateLabel(9, FontStyle.Regular, subtle: true);
-    private readonly Label _status = CreateLabel(8, FontStyle.Regular, subtle: true);
-    private readonly Label _message = CreateLabel(9, FontStyle.Regular);
     private readonly DesktopCardSettings _settings;
     private readonly string _settingsPath;
+    private DesktopCardModel _model = DesktopCardModel.FromSnapshot(new StatsSnapshot());
     private Point _dragOffset;
     private bool _dragging;
     private bool _lightTheme;
@@ -31,34 +22,10 @@ internal sealed class DesktopCardForm : Form
         ShowInTaskbar = false;
         TopMost = false;
         StartPosition = FormStartPosition.Manual;
-        Width = 340;
-        Height = 292;
+        AutoScaleMode = AutoScaleMode.None;
         DoubleBuffered = true;
-        Padding = new Padding(18);
-        Font = new Font("Segoe UI", 9f);
-
-        _stepsCaption.Text = "Steps";
-        _hrCaption.Text = "Resting HR";
-
-        Controls.Add(_title);
-        Controls.Add(_activityType);
-        Controls.Add(_activityWhen);
-        Controls.Add(_activitySummary);
-        Controls.Add(_stepsCaption);
-        Controls.Add(_stepsValue);
-        Controls.Add(_hrCaption);
-        Controls.Add(_hrValue);
-        Controls.Add(_recovery);
-        Controls.Add(_message);
-        Controls.Add(_status);
-
-        foreach (Control control in Controls)
-        {
-            control.MouseDown += OnDragMouseDown;
-            control.MouseMove += OnDragMouseMove;
-            control.MouseUp += OnDragMouseUp;
-        }
-
+        SetStyle(ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer | ControlStyles.UserPaint | ControlStyles.ResizeRedraw, true);
+        ApplySize();
         MouseDown += OnDragMouseDown;
         MouseMove += OnDragMouseMove;
         MouseUp += OnDragMouseUp;
@@ -66,10 +33,18 @@ internal sealed class DesktopCardForm : Form
         {
             ApplyTheme();
             PlaceOnScreen();
+            ApplyRoundedRegion();
             NativeMethods.ApplyRoundedCorners(Handle);
+            NativeMethods.ApplyMica(Handle, _lightTheme);
             NativeMethods.SendToDesktopLayer(Handle);
         };
         LocationChanged += (_, _) => SavePosition();
+        DpiChanged += (_, _) =>
+        {
+            ApplySize();
+            ApplyRoundedRegion();
+            Invalidate();
+        };
         SystemEvents.UserPreferenceChanged += OnUserPreferenceChanged;
     }
 
@@ -85,40 +60,8 @@ internal sealed class DesktopCardForm : Form
 
     public void Bind(DesktopCardModel model)
     {
-        _title.Text = model.Title;
-        if (model.MissingKey)
-        {
-            _activityType.Text = "Add your Garmin key";
-            _activityWhen.Text = "";
-            _activitySummary.Text = "";
-            _message.Text = model.MissingKeyMessage;
-            _message.Visible = true;
-            _stepsCaption.Visible = false;
-            _stepsValue.Visible = false;
-            _hrCaption.Visible = false;
-            _hrValue.Visible = false;
-            _recovery.Visible = false;
-        }
-        else
-        {
-            _activityType.Text = model.ActivityType;
-            _activityWhen.Text = model.ActivityWhen;
-            _activitySummary.Text = model.ActivitySummary;
-            _message.Visible = model.HasError;
-            _message.Text = model.ErrorMessage;
-            _stepsCaption.Visible = true;
-            _stepsValue.Visible = true;
-            _hrCaption.Visible = true;
-            _hrValue.Visible = true;
-            _stepsValue.Text = model.StepsLine;
-            _hrValue.Text = model.RestingHr;
-            _recovery.Visible = model.HasRecovery;
-            _recovery.Text = model.RecoveryLine;
-        }
-
-        _status.Text = model.UpdatedLine;
-        LayoutCard();
-        ApplyTheme();
+        _model = model;
+        Invalidate();
     }
 
     public void ShowCard()
@@ -140,7 +83,14 @@ internal sealed class DesktopCardForm : Form
     protected override void OnHandleCreated(EventArgs e)
     {
         base.OnHandleCreated(e);
+        ApplySize();
         NativeMethods.ApplyRoundedCorners(Handle);
+        NativeMethods.ApplyMica(Handle, _lightTheme);
+    }
+
+    protected override void OnPaint(PaintEventArgs e)
+    {
+        DesktopCardPainter.Paint(e.Graphics, ClientRectangle, _model, DesktopCardTheme.For(_lightTheme), DeviceDpi);
     }
 
     protected override void Dispose(bool disposing)
@@ -151,6 +101,27 @@ internal sealed class DesktopCardForm : Form
         }
 
         base.Dispose(disposing);
+    }
+
+    private void ApplySize()
+    {
+        var size = DesktopCardPainter.Measure(IsHandleCreated ? DeviceDpi : 96);
+        Size = size;
+        MinimumSize = size;
+        MaximumSize = size;
+    }
+
+    private void ApplyRoundedRegion()
+    {
+        var radius = Math.Max(12, (int)Math.Round(18 * (DeviceDpi / 96f)));
+        using var path = new GraphicsPath();
+        var d = radius * 2;
+        path.AddArc(0, 0, d, d, 180, 90);
+        path.AddArc(Width - d, 0, d, d, 270, 90);
+        path.AddArc(Width - d, Height - d, d, d, 0, 90);
+        path.AddArc(0, Height - d, d, d, 90, 90);
+        path.CloseFigure();
+        Region = new Region(path);
     }
 
     private void PlaceOnScreen()
@@ -172,43 +143,15 @@ internal sealed class DesktopCardForm : Form
         _settings.Save(_settingsPath);
     }
 
-    private void LayoutCard()
-    {
-        var x = 18;
-        var width = ClientSize.Width - 36;
-        _title.SetBounds(x, 16, width, 22);
-        _activityType.SetBounds(x, 44, width, 28);
-        _activityWhen.SetBounds(x, 74, width, 20);
-        _activitySummary.SetBounds(x, 96, width, 36);
-        _stepsCaption.SetBounds(x, 140, 140, 16);
-        _stepsValue.SetBounds(x, 156, 140, 22);
-        _hrCaption.SetBounds(x + 160, 140, 140, 16);
-        _hrValue.SetBounds(x + 160, 156, 140, 22);
-        _recovery.SetBounds(x, 188, width, 22);
-        _message.SetBounds(x, 214, width, 40);
-        _status.SetBounds(x, 258, width, 18);
-    }
-
     private void ApplyTheme()
     {
         _lightTheme = IsLightTheme();
-        BackColor = _lightTheme ? Color.FromArgb(243, 243, 243) : Color.FromArgb(32, 32, 32);
-        var text = _lightTheme ? Color.FromArgb(26, 26, 26) : Color.White;
-        var subtle = _lightTheme ? Color.FromArgb(96, 96, 96) : Color.FromArgb(180, 180, 180);
-        var warning = _lightTheme ? Color.FromArgb(157, 93, 0) : Color.FromArgb(255, 185, 0);
-
-        foreach (Control control in Controls)
+        BackColor = DesktopCardTheme.For(_lightTheme).Background;
+        if (IsHandleCreated)
         {
-            control.BackColor = BackColor;
-            control.ForeColor = text;
+            NativeMethods.ApplyMica(Handle, _lightTheme);
         }
 
-        _activityWhen.ForeColor = subtle;
-        _stepsCaption.ForeColor = subtle;
-        _hrCaption.ForeColor = subtle;
-        _recovery.ForeColor = subtle;
-        _status.ForeColor = subtle;
-        _message.ForeColor = warning;
         Invalidate();
     }
 
@@ -228,8 +171,7 @@ internal sealed class DesktopCardForm : Form
         }
 
         _dragging = true;
-        var screen = sender is Control control ? control.PointToScreen(e.Location) : PointToScreen(e.Location);
-        _dragOffset = new Point(screen.X - Left, screen.Y - Top);
+        _dragOffset = new Point(e.X, e.Y);
     }
 
     private void OnDragMouseMove(object? sender, MouseEventArgs e)
@@ -239,8 +181,7 @@ internal sealed class DesktopCardForm : Form
             return;
         }
 
-        var screen = sender is Control control ? control.PointToScreen(e.Location) : PointToScreen(e.Location);
-        Location = new Point(screen.X - _dragOffset.X, screen.Y - _dragOffset.Y);
+        Location = new Point(Left + e.X - _dragOffset.X, Top + e.Y - _dragOffset.Y);
     }
 
     private void OnDragMouseUp(object? sender, MouseEventArgs e)
@@ -250,7 +191,7 @@ internal sealed class DesktopCardForm : Form
         NativeMethods.SendToDesktopLayer(Handle);
     }
 
-    private static bool IsLightTheme()
+    internal static bool IsLightTheme()
     {
         try
         {
@@ -262,12 +203,4 @@ internal sealed class DesktopCardForm : Form
             return false;
         }
     }
-
-    private static Label CreateLabel(float size, FontStyle style, bool subtle = false) =>
-        new()
-        {
-            AutoSize = false,
-            Font = new Font("Segoe UI", size, style),
-            ForeColor = subtle ? Color.Gray : Color.White,
-        };
 }

@@ -18,7 +18,8 @@ public class CardAndServiceTests
         Assert.Contains("\"activityDuration\":\"36:44\"", data);
         Assert.Contains("\"activityAvgHr\":\"105\"", data);
         Assert.Contains("\"activityMaxHr\":\"148\"", data);
-        Assert.Contains("\"activityCalories\":\"342\"", data);
+        Assert.Contains("\"activityCalories\":\"342 kcal\"", data);
+        Assert.Contains("342 kcal", data);
         Assert.Contains("8,432 / 10,000", data);
         Assert.Contains("52 bpm", data);
         Assert.Contains("Sleep 82", data);
