@@ -23,6 +23,8 @@ public class DesktopCardTests
         Assert.Equal("8,432 / 10,000", card.StepsLine);
         Assert.Equal(8432, card.Steps);
         Assert.Equal(10000, card.StepGoal);
+        Assert.Equal("2,184 kcal", card.CaloriesToday);
+        Assert.Equal("Active 486 kcal", card.ActiveCaloriesLine);
         Assert.Equal(82, card.SleepScore);
         Assert.Equal(67, card.BodyBattery);
         Assert.Equal("52 bpm", card.RestingHr);

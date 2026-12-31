@@ -113,6 +113,26 @@ public sealed class StatsService
             daily = GarminParsers.ParseDailySummary(rangeJson);
         }
 
+        if (daily.TotalCalories is null)
+        {
+            try
+            {
+                var rangeJson = await client.GetJsonAsync(
+                    "/usersummary-service/v2/dailysummaries",
+                    new Dictionary<string, string?>
+                    {
+                        ["startDate"] = todayText,
+                        ["endDate"] = todayText,
+                    },
+                    cancellationToken).ConfigureAwait(false);
+                daily = daily.MergeMissingFrom(GarminParsers.ParseDailySummary(rangeJson));
+            }
+            catch (GarminApiException)
+            {
+                // Calories stay optional if the v2 daily summary is unavailable.
+            }
+        }
+
         if (daily.RestingHeartRate is null)
         {
             try
@@ -121,15 +141,7 @@ public sealed class StatsService
                     "/wellness-service/wellness/dailyHeartRate",
                     new Dictionary<string, string?> { ["date"] = todayText },
                     cancellationToken).ConfigureAwait(false);
-                var resting = GarminParsers.ParseRestingHeartRate(hrJson);
-                daily = new DailyStats
-                {
-                    CalendarDate = daily.CalendarDate,
-                    Steps = daily.Steps,
-                    StepGoal = daily.StepGoal,
-                    RestingHeartRate = resting,
-                    BodyBattery = daily.BodyBattery,
-                };
+                daily = daily.WithRestingHeartRate(GarminParsers.ParseRestingHeartRate(hrJson));
             }
             catch (GarminApiException)
             {

@@ -6,6 +6,7 @@ The widget shows:
 
 - Latest activity: type, date and time, duration, average heart rate, max heart rate, and calories
 - Today's steps, plus your step goal when Garmin has one
+- Today's total calories burned (active plus resting), with active calories when Garmin has them
 - Resting heart rate
 - Sleep score and Body Battery when Garmin has them
 
@@ -142,7 +143,8 @@ The Garmin client follows the same Personal API flow as [indaco/garmin-personal-
 - Token: `POST https://personal.connectapi.garmin.com/personalapitoken-service/personal-api/personal-api-key/token` with `Authorization: ApiKey <key>`
 - Data: `Authorization: Bearer <token>`
 - Latest activity: `/activitylist-service/activities/search/activities`
-- Daily summary: `/usersummary-service/usersummary/daily?calendarDate=yyyy-MM-dd`
+- Daily summary: `/usersummary-service/usersummary/daily?calendarDate=yyyy-MM-dd` (`totalKilocalories`, `activeKilocalories`, `bmrKilocalories`)
+- Daily summary fallback: `/usersummary-service/v2/dailysummaries` (`calories.burnedTotal`, `calories.burnedActive`, `calories.burnedResting`)
 - Sleep: `/sleep-service/sleep/dailySleep?date=yyyy-MM-dd`
 
 This project is for personal, non-commercial use of the Garmin Connect Personal API. Garmin does not endorse it.

@@ -33,7 +33,10 @@ public static class MockGarminData
           "totalSteps": 8432,
           "dailyStepGoal": 10000,
           "restingHeartRate": 52,
-          "bodyBatteryMostRecentValue": 67
+          "bodyBatteryMostRecentValue": 67,
+          "totalKilocalories": 2184.0,
+          "activeKilocalories": 486.0,
+          "bmrKilocalories": 1698.0
         }
         """;
 

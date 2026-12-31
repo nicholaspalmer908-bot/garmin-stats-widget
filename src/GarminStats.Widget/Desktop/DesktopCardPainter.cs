@@ -7,7 +7,7 @@ namespace GarminStats.Widget.Desktop;
 internal static class DesktopCardPainter
 {
     public const int LogicalWidth = 400;
-    public const int LogicalHeight = 396;
+    public const int LogicalHeight = 432;
 
     public static Size Measure(int dpi)
     {
@@ -75,7 +75,7 @@ internal static class DesktopCardPainter
             ("Duration", model.ActivityDuration),
             ("Avg HR", model.ActivityAvgHr),
             ("Max HR", model.ActivityMaxHr),
-            ("Calories", model.ActivityCalories),
+            ("Activity", model.ActivityCalories),
         };
         var chipWidth = (width - S(18)) / 4f;
         for (var i = 0; i < chips.Length; i++)
@@ -99,12 +99,22 @@ internal static class DesktopCardPainter
         g.DrawString("Steps", captionFont, subtleBrush, x + ringSize + S(32), y + S(4));
         g.DrawString(model.StepsLine, valueFont, textBrush, x + ringSize + S(12), y + S(24));
 
-        var hrX = x + width * 0.58f;
-        DrawHeartIcon(g, accentBrush, hrX, y + S(5), S(14));
-        g.DrawString("Resting HR", captionFont, subtleBrush, hrX + S(20), y + S(4));
-        g.DrawString(model.RestingHr, valueFont, textBrush, hrX, y + S(26));
+        var caloriesX = x + width * 0.54f;
+        DrawFlameIcon(g, accentBrush, caloriesX, y + S(3), S(14));
+        g.DrawString("Calories today", captionFont, subtleBrush, caloriesX + S(20), y + S(4));
+        g.DrawString(model.CaloriesToday, valueFont, textBrush, caloriesX, y + S(24));
+        if (!string.IsNullOrWhiteSpace(model.ActiveCaloriesLine))
+        {
+            g.DrawString(model.ActiveCaloriesLine, captionFont, subtleBrush, caloriesX, y + S(44));
+        }
 
         y += S(78);
+        DrawHeartIcon(g, accentBrush, x, y + S(2), S(14));
+        g.DrawString("Resting HR", captionFont, subtleBrush, x + S(20), y);
+        var restingSize = g.MeasureString(model.RestingHr, valueFont);
+        g.DrawString(model.RestingHr, valueFont, textBrush, x + width - restingSize.Width, y - S(3));
+
+        y += S(28);
         DrawMeter(g, x, y, width, "Sleep", model.SleepScore, 100, theme, captionFont, valueFont, "sleep", scale);
         y += S(28);
         DrawMeter(g, x, y, width, "Body Battery", model.BodyBattery, 100, theme, captionFont, valueFont, "battery", scale);
@@ -221,6 +231,15 @@ internal static class DesktopCardPainter
     {
         g.FillEllipse(brush, x, y + size * 0.15f, size * 0.42f, size * 0.70f);
         g.FillEllipse(brush, x + size * 0.50f, y, size * 0.42f, size * 0.70f);
+    }
+
+    private static void DrawFlameIcon(Graphics g, Brush brush, float x, float y, float size)
+    {
+        using var path = new GraphicsPath();
+        path.AddBezier(x + size * 0.50f, y, x + size * 0.78f, y + size * 0.28f, x + size * 0.92f, y + size * 0.52f, x + size * 0.72f, y + size * 0.78f);
+        path.AddBezier(x + size * 0.72f, y + size * 0.78f, x + size * 0.62f, y + size * 0.96f, x + size * 0.38f, y + size * 0.96f, x + size * 0.28f, y + size * 0.78f);
+        path.AddBezier(x + size * 0.28f, y + size * 0.78f, x + size * 0.08f, y + size * 0.52f, x + size * 0.22f, y + size * 0.28f, x + size * 0.50f, y);
+        g.FillPath(brush, path);
     }
 
     private static void DrawHeartIcon(Graphics g, Brush brush, float x, float y, float size)

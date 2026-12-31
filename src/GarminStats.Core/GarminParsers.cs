@@ -68,6 +68,18 @@ public static class GarminParsers
         var heart = JsonHelp.Object(root, "heartRate");
         var battery = JsonHelp.Object(root, "bodyBattery");
         var stepsObject = JsonHelp.Object(root, "steps", "movement");
+        var calories = JsonHelp.Object(root, "calories");
+
+        var active = JsonHelp.Int(root, "activeKilocalories", "activeCalories")
+                     ?? (calories is null ? null : JsonHelp.Int(calories.Value, "burnedActive", "activeKilocalories"));
+        var bmr = JsonHelp.Int(root, "bmrKilocalories", "bmrCalories")
+                  ?? (calories is null ? null : JsonHelp.Int(calories.Value, "burnedResting", "bmrKilocalories"));
+        var total = JsonHelp.Int(root, "totalKilocalories", "totalCalories")
+                    ?? (calories is null ? null : JsonHelp.Int(calories.Value, "burnedTotal", "totalKilocalories"));
+        if (total is null && active is int activeValue && bmr is int bmrValue)
+        {
+            total = activeValue + bmrValue;
+        }
 
         return new DailyStats
         {
@@ -82,6 +94,9 @@ public static class GarminParsers
                           ?? (battery is null
                               ? null
                               : JsonHelp.Int(battery.Value, "latestValue", "mostRecentValue", "endOfDayValue")),
+            TotalCalories = total,
+            ActiveCalories = active,
+            BmrCalories = bmr,
         };
     }
 
