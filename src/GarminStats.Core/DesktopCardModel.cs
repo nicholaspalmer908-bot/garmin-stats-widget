@@ -19,6 +19,8 @@ public sealed class DesktopCardModel
     public int? Steps { get; init; }
     public int? StepGoal { get; init; }
     public double StepsProgress { get; init; }
+    public string CaloriesToday { get; init; } = "—";
+    public string ActiveCaloriesLine { get; init; } = "";
     public string RestingHr { get; init; } = "—";
     public bool HasRecovery { get; init; }
     public string RecoveryLine { get; init; } = "";
@@ -60,6 +62,8 @@ public sealed class DesktopCardModel
             Steps = steps,
             StepGoal = goal,
             StepsProgress = progress,
+            CaloriesToday = ReadString(root, "caloriesToday", "—"),
+            ActiveCaloriesLine = ReadString(root, "activeCaloriesLine", ""),
             RestingHr = ReadString(root, "restingHr", "—"),
             HasRecovery = root.GetProperty("hasRecovery").GetBoolean(),
             RecoveryLine = ReadString(root, "recoveryLine", ""),

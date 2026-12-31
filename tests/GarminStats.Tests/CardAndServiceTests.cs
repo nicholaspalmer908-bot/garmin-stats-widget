@@ -21,6 +21,9 @@ public class CardAndServiceTests
         Assert.Contains("\"activityCalories\":\"342 kcal\"", data);
         Assert.Contains("342 kcal", data);
         Assert.Contains("8,432 / 10,000", data);
+        Assert.Contains("\"caloriesToday\":\"2,184 kcal\"", data);
+        Assert.Contains("\"activeCaloriesLine\":\"Active 486 kcal\"", data);
+        Assert.Contains("Calories today", WidgetCardBuilder.TemplateJson);
         Assert.Contains("52 bpm", data);
         Assert.Contains("Sleep 82", data);
         Assert.Contains("Body Battery 67", data);

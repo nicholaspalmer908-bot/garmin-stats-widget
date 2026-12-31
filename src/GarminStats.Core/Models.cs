@@ -18,6 +18,35 @@ public sealed class DailyStats
     public int? StepGoal { get; init; }
     public int? RestingHeartRate { get; init; }
     public int? BodyBattery { get; init; }
+    public int? TotalCalories { get; init; }
+    public int? ActiveCalories { get; init; }
+    public int? BmrCalories { get; init; }
+
+    public DailyStats WithRestingHeartRate(int? restingHeartRate) =>
+        new()
+        {
+            CalendarDate = CalendarDate,
+            Steps = Steps,
+            StepGoal = StepGoal,
+            RestingHeartRate = restingHeartRate ?? RestingHeartRate,
+            BodyBattery = BodyBattery,
+            TotalCalories = TotalCalories,
+            ActiveCalories = ActiveCalories,
+            BmrCalories = BmrCalories,
+        };
+
+    public DailyStats MergeMissingFrom(DailyStats other) =>
+        new()
+        {
+            CalendarDate = CalendarDate ?? other.CalendarDate,
+            Steps = Steps ?? other.Steps,
+            StepGoal = StepGoal ?? other.StepGoal,
+            RestingHeartRate = RestingHeartRate ?? other.RestingHeartRate,
+            BodyBattery = BodyBattery ?? other.BodyBattery,
+            TotalCalories = TotalCalories ?? other.TotalCalories,
+            ActiveCalories = ActiveCalories ?? other.ActiveCalories,
+            BmrCalories = BmrCalories ?? other.BmrCalories,
+        };
 }
 
 public sealed class SleepStats

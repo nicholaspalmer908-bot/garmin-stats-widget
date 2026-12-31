@@ -43,6 +43,9 @@ public class ParserTests
         Assert.Equal(10000, daily.StepGoal);
         Assert.Equal(52, daily.RestingHeartRate);
         Assert.Equal(67, daily.BodyBattery);
+        Assert.Equal(2184, daily.TotalCalories);
+        Assert.Equal(486, daily.ActiveCalories);
+        Assert.Equal(1698, daily.BmrCalories);
     }
 
     [Fact]
@@ -53,6 +56,22 @@ public class ParserTests
         Assert.Equal(10000, daily.StepGoal);
         Assert.Equal(51, daily.RestingHeartRate);
         Assert.Equal(70, daily.BodyBattery);
+        Assert.Equal(2310, daily.TotalCalories);
+        Assert.Equal(512, daily.ActiveCalories);
+        Assert.Equal(1798, daily.BmrCalories);
+    }
+
+    [Fact]
+    public void ParseDailySummary_adds_active_and_bmr_when_total_is_missing()
+    {
+        const string json = """
+            { "activeKilocalories": 420.4, "bmrKilocalories": 1600.2, "netCalorieGoal": 1800 }
+            """;
+
+        var daily = GarminParsers.ParseDailySummary(json);
+        Assert.Equal(2020, daily.TotalCalories);
+        Assert.Equal(420, daily.ActiveCalories);
+        Assert.Equal(1600, daily.BmrCalories);
     }
 
     [Fact]

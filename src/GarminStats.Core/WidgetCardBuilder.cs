@@ -60,7 +60,7 @@ public static class WidgetCardBuilder
                     { "title": "Duration", "value": "${activityDuration}" },
                     { "title": "Avg HR", "value": "${activityAvgHr}" },
                     { "title": "Max HR", "value": "${activityMaxHr}" },
-                    { "title": "Calories", "value": "${activityCalories}" }
+                    { "title": "Activity", "value": "${activityCalories}" }
                   ]
                 },
                 {
@@ -78,12 +78,29 @@ public static class WidgetCardBuilder
                     {
                       "type": "Column",
                       "width": "stretch",
+                      "$when": "${$host.widgetSize != \"small\"}",
+                      "items": [
+                        { "type": "TextBlock", "text": "Calories today", "isSubtle": true, "spacing": "None", "wrap": true },
+                        { "type": "TextBlock", "text": "${caloriesToday}", "weight": "Bolder", "wrap": true, "spacing": "None", "size": "Medium" },
+                        { "type": "TextBlock", "text": "${activeCaloriesLine}", "isSubtle": true, "wrap": true, "spacing": "None", "size": "Small", "$when": "${hasActiveCalories == true}" }
+                      ]
+                    },
+                    {
+                      "type": "Column",
+                      "width": "stretch",
                       "items": [
                         { "type": "TextBlock", "text": "Resting HR", "isSubtle": true, "spacing": "None" },
                         { "type": "TextBlock", "text": "${restingHr}", "weight": "Bolder", "wrap": true, "spacing": "None" }
                       ]
                     }
                   ]
+                },
+                {
+                  "type": "TextBlock",
+                  "text": "${caloriesTodayLine}",
+                  "wrap": true,
+                  "spacing": "Small",
+                  "$when": "${$host.widgetSize == \"small\" && hasCaloriesToday == true}"
                 },
                 {
                   "type": "TextBlock",
@@ -164,6 +181,13 @@ public static class WidgetCardBuilder
                 ? "No recent activity"
                 : $"{GarminParsers.FormatDuration(activity.DurationSeconds)}  ·  Avg {FormatHr(activity.AverageHr)}  ·  Max {FormatHr(activity.MaxHr)}  ·  {activity.Calories?.ToString(CultureInfo.InvariantCulture) ?? "—"} kcal",
             ["stepsLine"] = FormatSteps(today),
+            ["caloriesToday"] = FormatKcal(today?.TotalCalories),
+            ["activeCaloriesLine"] = today?.ActiveCalories is int active
+                ? $"Active {active.ToString("N0", CultureInfo.InvariantCulture)} kcal"
+                : "",
+            ["hasActiveCalories"] = today?.ActiveCalories is not null,
+            ["hasCaloriesToday"] = today?.TotalCalories is not null,
+            ["caloriesTodayLine"] = FormatCaloriesTodayLine(today),
             ["restingHr"] = today?.RestingHeartRate is int rhr ? $"{rhr} bpm" : "—",
             ["hasRecovery"] = recoveryParts.Count > 0,
             ["recoveryLine"] = recoveryParts.Count == 0 ? "" : string.Join("   ·   ", recoveryParts),
@@ -191,6 +215,9 @@ public static class WidgetCardBuilder
             ["activityMaxHr"] = root.GetProperty("activityMaxHr").GetString() ?? "",
             ["activityCalories"] = root.GetProperty("activityCalories").GetString() ?? "",
             ["stepsLine"] = root.GetProperty("stepsLine").GetString() ?? "",
+            ["caloriesToday"] = root.GetProperty("caloriesToday").GetString() ?? "",
+            ["activeCaloriesLine"] = root.GetProperty("activeCaloriesLine").GetString() ?? "",
+            ["caloriesTodayLine"] = root.GetProperty("caloriesTodayLine").GetString() ?? "",
             ["restingHr"] = root.GetProperty("restingHr").GetString() ?? "",
             ["recoveryLine"] = root.GetProperty("recoveryLine").GetString() ?? "",
             ["updatedLine"] = root.GetProperty("updatedLine").GetString() ?? "",
@@ -200,6 +227,24 @@ public static class WidgetCardBuilder
 
     private static string FormatHr(int? value) =>
         value is int hr ? hr.ToString(CultureInfo.InvariantCulture) : "—";
+
+    private static string FormatKcal(int? value) =>
+        value is int calories
+            ? $"{calories.ToString("N0", CultureInfo.InvariantCulture)} kcal"
+            : "—";
+
+    private static string FormatCaloriesTodayLine(DailyStats? today)
+    {
+        if (today?.TotalCalories is not int total)
+        {
+            return "";
+        }
+
+        var line = $"{total.ToString("N0", CultureInfo.InvariantCulture)} kcal today";
+        return today.ActiveCalories is int active
+            ? $"{line}  ·  Active {active.ToString("N0", CultureInfo.InvariantCulture)} kcal"
+            : line;
+    }
 
     private static string FormatSteps(DailyStats? today)
     {
