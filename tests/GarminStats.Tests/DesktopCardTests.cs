@@ -18,8 +18,13 @@ public class DesktopCardTests
         Assert.Contains("36:44", card.ActivitySummary);
         Assert.Contains("105", card.ActivitySummary);
         Assert.Contains("148", card.ActivitySummary);
-        Assert.Contains("342", card.ActivitySummary);
+        Assert.Contains("342 kcal", card.ActivitySummary);
+        Assert.Equal("342 kcal", card.ActivityCalories);
         Assert.Equal("8,432 / 10,000", card.StepsLine);
+        Assert.Equal(8432, card.Steps);
+        Assert.Equal(10000, card.StepGoal);
+        Assert.Equal(82, card.SleepScore);
+        Assert.Equal(67, card.BodyBattery);
         Assert.Equal("52 bpm", card.RestingHr);
         Assert.True(card.HasRecovery);
         Assert.Contains("Sleep 82", card.RecoveryLine);
@@ -82,6 +87,22 @@ public class DesktopCardTests
         Assert.True(AppLaunch.IsPreview(["--preview"]));
         Assert.True(AppLaunch.IsDesktop([]));
         Assert.True(AppLaunch.IsDesktop(["--desktop"]));
+        Assert.True(AppLaunch.IsRenderCard(["--render-card"]));
         Assert.Equal(TimeSpan.FromMinutes(20), RefreshDefaults.Interval);
+    }
+
+    [Fact]
+    public void App_update_reads_a_newer_appinstaller_version()
+    {
+        const string xml = """
+            <AppInstaller Version="1.0.0.3" Uri="https://example.test/app.appinstaller">
+              <MainPackage Name="Nick.GarminStats" Version="1.0.0.3" />
+            </AppInstaller>
+            """;
+
+        Assert.True(AppUpdate.TryReadAppInstallerVersion(xml, out var latest));
+        Assert.Equal(new Version(1, 0, 0, 3), latest);
+        Assert.True(AppUpdate.IsNewer(new Version(1, 0, 0, 2), latest));
+        Assert.False(AppUpdate.IsNewer(latest, latest));
     }
 }

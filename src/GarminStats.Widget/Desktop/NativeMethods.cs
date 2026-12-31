@@ -12,6 +12,9 @@ internal static class NativeMethods
     public const uint SwpShowwindow = 0x0040;
     public const int DwmwaWindowCornerPreference = 33;
     public const int DwmwcpRound = 2;
+    public const int DwmwaUseImmersiveDarkMode = 20;
+    public const int DwmwaSystemBackdropType = 38;
+    public const int DwmsbtMainWindow = 2;
     public const uint WmSpawnWorker = 0x052C;
 
     [DllImport("user32.dll", SetLastError = true)]
@@ -81,6 +84,17 @@ internal static class NativeMethods
         var preference = DwmwcpRound;
         _ = DwmSetWindowAttribute(hwnd, DwmwaWindowCornerPreference, ref preference, sizeof(int));
     }
+
+    public static void ApplyMica(IntPtr hwnd, bool lightTheme)
+    {
+        var dark = lightTheme ? 0 : 1;
+        _ = DwmSetWindowAttribute(hwnd, DwmwaUseImmersiveDarkMode, ref dark, sizeof(int));
+        var backdrop = DwmsbtMainWindow;
+        _ = DwmSetWindowAttribute(hwnd, DwmwaSystemBackdropType, ref backdrop, sizeof(int));
+    }
+
+    [DllImport("kernel32.dll", CharSet = CharSet.Unicode)]
+    public static extern int RegisterApplicationRestart(string? commandLine, int flags);
 
     public static void SendToDesktopLayer(IntPtr hwnd)
     {

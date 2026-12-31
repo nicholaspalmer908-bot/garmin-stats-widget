@@ -11,7 +11,7 @@ The widget shows:
 
 Small and medium sizes are supported (large works too). The widget refreshes about every 20 minutes, and it has a **Refresh** button.
 
-The same package also includes a desktop card with those stats. Windows 11 cannot pin Widgets Board widgets to the desktop, so the card sits on the desktop behind normal windows. It starts with Windows, and you can open it from the Start menu by launching **Garmin Stats**.
+The same package also includes a desktop card with those stats. Windows 11 cannot pin Widgets Board widgets to the desktop, so the card sits on the desktop behind normal windows. It starts with Windows, and you can open it from the Start menu by launching **Garmin Stats**. The app also checks the published App Installer feed and applies a newer package even while the widget and desktop card are running.
 
 After the one-time install below, Windows App Installer checks for a new signed build on launch and in the background, so you do not need to rebuild or rerun a local PowerShell build.
 

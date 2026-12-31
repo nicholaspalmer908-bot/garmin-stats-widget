@@ -25,6 +25,7 @@ public sealed class WidgetProvider : IWidgetProvider
         RecoverRunningWidgets();
         _timer = new System.Threading.Timer(_ => _ = RefreshAllAsync(), null, RefreshInterval, RefreshInterval);
         _ = RefreshAllAsync();
+        AppUpdateService.StartBackgroundChecks();
     }
 
     public static ManualResetEvent GetEmptyWidgetListEvent() => EmptyWidgetListEvent;

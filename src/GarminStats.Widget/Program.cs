@@ -36,6 +36,11 @@ internal static class Program
             return Preview();
         }
 
+        if (AppLaunch.IsRenderCard(args))
+        {
+            return RenderCard(args);
+        }
+
         if (AppLaunch.IsComServer(args))
         {
             var result = 0;
@@ -135,6 +140,66 @@ internal static class Program
             }
         }
 
+        return PreviewResult(snapshot);
+    }
+
+    private static int RenderCard(string[] args)
+    {
+        Application.SetHighDpiMode(HighDpiMode.PerMonitorV2);
+        var theme = "dark";
+        var dpi = 96;
+        var output = Path.Combine(Path.GetTempPath(), "garmin-stats-card.png");
+        for (var i = 0; i < args.Length; i++)
+        {
+            if (args[i] == "--theme" && i + 1 < args.Length)
+            {
+                theme = args[++i];
+            }
+            else if (args[i] == "--dpi" && i + 1 < args.Length && int.TryParse(args[++i], out var parsedDpi))
+            {
+                dpi = parsedDpi;
+            }
+            else if (args[i] == "--out" && i + 1 < args.Length)
+            {
+                output = args[++i];
+            }
+        }
+
+        var snapshot = ScreenshotSnapshot();
+        using var bitmap = DesktopCardPainter.Render(
+            DesktopCardModel.FromSnapshot(snapshot),
+            string.Equals(theme, "light", StringComparison.OrdinalIgnoreCase),
+            dpi);
+        Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(output))!);
+        bitmap.Save(output, System.Drawing.Imaging.ImageFormat.Png);
+        return 0;
+    }
+
+    private static StatsSnapshot ScreenshotSnapshot() =>
+        new()
+        {
+            LatestActivity = new LatestActivity
+            {
+                Type = "Trail running with a very long activity name",
+                StartLocal = new DateTime(2026, 12, 31, 6, 11, 0),
+                DurationSeconds = 2204,
+                AverageHr = 105,
+                MaxHr = 148,
+                Calories = 348,
+            },
+            Today = new DailyStats
+            {
+                Steps = 4851,
+                StepGoal = 10000,
+                RestingHeartRate = 52,
+                BodyBattery = 67,
+            },
+            Sleep = new SleepStats { Score = 82 },
+            FetchedAt = new DateTimeOffset(2026, 12, 31, 15, 40, 0, TimeSpan.FromHours(-8)),
+        };
+
+    private static int PreviewResult(StatsSnapshot snapshot)
+    {
         var activity = snapshot.LatestActivity;
         var ok = activity is not null &&
                  activity.Type == "Strength" &&

@@ -16,7 +16,8 @@ public static class WidgetCardBuilder
               "type": "TextBlock",
               "text": "${title}",
               "weight": "Bolder",
-              "size": "Medium",
+              "size": "Small",
+              "isSubtle": true,
               "wrap": true
             },
             {
@@ -71,7 +72,7 @@ public static class WidgetCardBuilder
                       "width": "stretch",
                       "items": [
                         { "type": "TextBlock", "text": "Steps", "isSubtle": true, "spacing": "None" },
-                        { "type": "TextBlock", "text": "${stepsLine}", "weight": "Bolder", "wrap": true, "spacing": "None" }
+                        { "type": "TextBlock", "text": "${stepsLine}", "weight": "Bolder", "wrap": true, "spacing": "None", "size": "Medium" }
                       ]
                     },
                     {
@@ -116,7 +117,8 @@ public static class WidgetCardBuilder
               "text": "${updatedLine}",
               "isSubtle": true,
               "size": "Small",
-              "spacing": "Small",
+              "spacing": "Medium",
+              "wrap": true,
               "$when": "${missingKey != true}"
             }
           ],
@@ -157,10 +159,10 @@ public static class WidgetCardBuilder
             ["activityDuration"] = activity is null ? "—" : GarminParsers.FormatDuration(activity.DurationSeconds),
             ["activityAvgHr"] = FormatHr(activity?.AverageHr),
             ["activityMaxHr"] = FormatHr(activity?.MaxHr),
-            ["activityCalories"] = activity?.Calories is int cal ? cal.ToString(CultureInfo.InvariantCulture) : "—",
+            ["activityCalories"] = activity?.Calories is int cal ? $"{cal.ToString(CultureInfo.InvariantCulture)} kcal" : "—",
             ["activitySummary"] = activity is null
                 ? "No recent activity"
-                : $"{GarminParsers.FormatDuration(activity.DurationSeconds)}  ·  Avg {FormatHr(activity.AverageHr)}  ·  Max {FormatHr(activity.MaxHr)}  ·  {activity.Calories?.ToString(CultureInfo.InvariantCulture) ?? "—"} cal",
+                : $"{GarminParsers.FormatDuration(activity.DurationSeconds)}  ·  Avg {FormatHr(activity.AverageHr)}  ·  Max {FormatHr(activity.MaxHr)}  ·  {activity.Calories?.ToString(CultureInfo.InvariantCulture) ?? "—"} kcal",
             ["stepsLine"] = FormatSteps(today),
             ["restingHr"] = today?.RestingHeartRate is int rhr ? $"{rhr} bpm" : "—",
             ["hasRecovery"] = recoveryParts.Count > 0,
